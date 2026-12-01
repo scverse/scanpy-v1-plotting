@@ -1306,8 +1306,8 @@ def clustermap(
 
         import scanpy as sc
         import scanpy_v1_plotting as pl
-        with sc.settings.override(preset=sc.Preset.ScanpyV2Preview):  # unique obs names
-            adata = sc.datasets.krumsiek11()
+        adata = sc.datasets.krumsiek11()
+        adata.obs_names_make_unique()
         pl.clustermap(adata)
 
     ..  exec-jupyter::

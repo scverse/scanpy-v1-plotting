@@ -64,6 +64,8 @@ doc = [
   "ipykernel",
   "ipython",
   "pandas",
+  "scanpy[leiden,paga]",         # for examples
+  "scanpy-v1-plotting[colour]",  # for examples
   "scverse-doc[full]>=0.5",
   "scverse-misc[sphinx]>=0.1.8",
   "sphinx-autodoc-typehints",

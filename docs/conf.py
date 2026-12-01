@@ -57,6 +57,10 @@ import warnings
 warnings.simplefilter("error")
 # seaborn≤0.13.2 passes `vert` to matplotlib (same filter as in pyproject.toml)
 warnings.filterwarnings("ignore", r"vert.*bool was deprecated", module="seaborn")
+# anndata≤0.13.4 accesses options deprecated in pandas 3.1 (same filter as in pyproject.toml)
+warnings.filterwarnings("ignore", r"The '(future\.infer_string|mode\.chained_assignment)' option is deprecated")
+# examples call `.obs_names_make_unique()` right after loading
+warnings.filterwarnings("ignore", r"Observation names are not unique", UserWarning)
 """
 
 html_static_path = ["_static"]
