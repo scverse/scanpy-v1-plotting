@@ -48,17 +48,6 @@ def _manage_log_handlers() -> Generator[None]:
 
 
 @pytest.fixture(autouse=True)
-def _mpl_test_setup() -> Generator[None]:
-    """Switch to agg backend and test style, and close all figures at teardown."""
-    from matplotlib import pyplot as plt
-    from matplotlib.testing import setup
-
-    setup()
-    yield
-    plt.close("all")
-
-
-@pytest.fixture(autouse=True)
 def _caplog_adapter(caplog: pytest.LogCaptureFixture) -> Generator[None]:
     """Allow use of scanpy’s logger with caplog."""
     import scanpy as sc

@@ -185,6 +185,10 @@ filterwarnings = [
   # seaborn≤0.13.2 causes some matplotlib warnings
   "ignore::PendingDeprecationWarning:seaborn",
   "ignore:vert.*bool was deprecated:matplotlib.MatplotlibDeprecationWarning:seaborn",
+  # matplotlib<3.10.7 uses old pyparsing APIs
+  "ignore::pyparsing.warnings.PyparsingDeprecationWarning",
+  # matplotlib<3.10.4 causes a Pillow warning
+  "ignore:.*Pillow:DeprecationWarning",
   # Ignore numba PEP 456 warning specific to ARM machines
   "ignore:FNV hashing is not implemented in Numba.*:UserWarning",
   # Ignore numba macOS warnings

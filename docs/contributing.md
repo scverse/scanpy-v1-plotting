@@ -214,6 +214,25 @@ in the root of the repository.
 
 [pytest]: https://docs.pytest.org/
 
+(plotting-tests)=
+
+### Plotting tests
+
+While computational functions will return arrays and values, it can be harder to work with the output of plotting functions.
+
+To make this easier, we use the `plot_cmp` fixture for comparing plotting results (search the test suite for example usage).
+This is used to check that generated plots look the same as they did previously.
+Reference images (the expected output) are stored as `expected.png` in a per-test directory under `tests/_images/{matplotlib-version}`,
+where the version segment is the minor version of `matplotlib` the images were generated with (e.g. `3.10`).
+When run, the test suite will generate an `actual.png` file next to the reference image for each check.
+These files are compared, and if the `actual` plot differs from the reference plot, an `actual-failed-diff.png` is also generated.
+Paths for all these files will be reported when a test fails, and images for failed plots on CI can be retrieved as described in {ref}`viewing-plots-from-failed-tests`.
+
+A common gotcha here is that plots often change slightly on different machines/ OSs and between `matplotlib` versions.
+The test suite therefore applies {func}`matplotlib.testing.setup` before each test, which establishes a consistent environment for creating plots.
+When adding new reference plots, the recommended workflow is to write the test as though an expected result already exists,
+run it once to generate the `actual.png`, then rename that file to `expected.png` if it looks correct.
+
 ### Continuous integration
 
 Continuous integration via GitHub actions will automatically run the tests on all pull requests and test
@@ -227,6 +246,40 @@ is released to a wider audience.
 The CI job is defined in `.github/workflows/test.yaml`,
 however the single point of truth for CI jobs is the Hatch test matrix defined in `pyproject.toml`.
 This means that local testing via hatch and remote testing on CI tests against the same python versions and uses the same environments.
+
+(viewing-plots-from-failed-tests)=
+
+#### Viewing plots from failed tests
+
+When a plot comparison fails, the `check_same_image` and `plot_cmp` fixtures copy the expected, actual, and diff images into pytest’s cache directory (`.pytest_cache/d/debug`).
+Locally, the assertion message links to the originals directly, so you can just click the paths in the test output.
+
+On CI, that directory is uploaded as an artifact named `debug-data-{environment}` (one per test environment in the matrix).
+To get at it, open the {guilabel}`Checks` tab of your PR and select the {guilabel}`Test` workflow run:
+
+```{figure} _static/img/ci-workflow.png
+:alt: A PR’s Checks tab, listing the CI workflow run.
+
+The workflow run in the {guilabel}`Checks` tab of a PR.
+```
+
+Then scroll to the {guilabel}`Artifacts` section at the bottom of the run summary and download the artifact for the environment whose test failed:
+
+```{figure} _static/img/ci-artifacts.png
+:alt: The Artifacts section of a workflow run summary, listing debug-data artifacts.
+
+The {guilabel}`Artifacts` section, with one `debug-data-{environment}` entry per test environment.
+```
+
+The downloaded archive mirrors the layout of the reference image directory, so a failing test shows up as
+
+```text
+{matplotlib-version}/{test-name}/expected.png
+{matplotlib-version}/{test-name}/actual.png
+{matplotlib-version}/{test-name}/actual-failed-diff.png
+```
+
+If the actual image is the correct one, you can copy it over the reference image (see {ref}`plotting-tests`).
 
 ## Publishing a release
 

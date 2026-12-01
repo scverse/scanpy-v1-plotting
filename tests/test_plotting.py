@@ -1176,6 +1176,21 @@ def test_rank_genes_groups_single_group_string(
     plt.close("all")
 
 
+@pytest.mark.parametrize(
+    "plot_func",
+    [pl.rank_genes_groups, pl.rank_genes_groups_dotplot],
+    ids=["rank_genes_groups", "rank_genes_groups_dotplot"],
+)
+def test_rank_genes_groups_filtered(plot_func: Callable[..., Any]) -> None:
+    """Filtered results contain NaN gene names, which plotting has to skip."""
+    adata = pbmc68k_reduced()
+    sc.tl.rank_genes_groups(adata, "bulk_labels", method="wilcoxon")
+    sc.tl.filter_rank_genes_groups(adata, min_fold_change=3)
+
+    plot_func(adata, key="rank_genes_groups_filtered", show=False)
+    plt.close("all")
+
+
 @pytest.fixture(scope="session")
 def gene_symbols_adatas_session() -> tuple[AnnData, AnnData]:
     """Create two anndata objects which are equivalent except for var_names.
