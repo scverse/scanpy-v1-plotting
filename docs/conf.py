@@ -38,6 +38,9 @@ always_use_bars_union = (
     True  # use `|` instead of `Union` in types even when building with Python ≤3.14
 )
 
+# `exec-jupyter` runs through myst-nb, which `scverse_doc` defaults to not executing anything
+nb_execution_mode = "cache"
+nb_execution_timeout = 120
 # same as scanpy’s, minus the holoviews parts
 exec_jupyter_code = r"""
 # setup notebook backend
