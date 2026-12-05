@@ -368,11 +368,12 @@ class StackedViolin(BasePlot):
             _matrix
             .groupby(level=0, observed=True)
             .median()
-            .loc[
+            # `reindex` keeps categories without observations (as NaN)
+            .reindex(
                 self.categories_order
                 if self.categories_order is not None
                 else self.categories
-            ]
+            )
         )
         if self.are_axes_swapped:
             _color_df = _color_df.T
@@ -384,7 +385,8 @@ class StackedViolin(BasePlot):
             self.vboundnorm.vcenter,
             self.vboundnorm.norm,
         )
-        colormap_array = cmap(normalize(_color_df.values))
+        # mask NaN (categories without observations) so they don’t break autoscaling
+        colormap_array = cmap(normalize(np.ma.masked_invalid(_color_df.values)))
         x_spacer_size = self.plot_x_padding
         y_spacer_size = self.plot_y_padding
 

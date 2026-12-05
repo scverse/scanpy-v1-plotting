@@ -565,6 +565,27 @@ def test_unobserved_category_and_replaced_obs_tidy() -> None:
     assert plot.plot_group_extra["counts_df"].to_dict() == dict(a=2, b=1, c=0, d=0)
 
 
+@pytest.mark.parametrize("swap_axes", [False, True])
+def test_stacked_violin_unobserved_category(*, swap_axes: bool) -> None:
+    """Categories without observations get an empty row, like in dotplot."""
+    kw = dict(swap_axes=swap_axes, return_fig=True)
+    adata = _grouped_adata(_VALUES.copy())
+    expected = pl.stacked_violin(adata, adata.var_names, "group", **kw)
+    expected.make_figure()
+
+    adata.obs["group"] = adata.obs["group"].cat.add_categories("d")
+    plot = pl.stacked_violin(adata, adata.var_names, "group", **kw)
+    plot.make_figure()  # used to raise KeyError: "['d'] not in index"
+
+    main_ax = plot.ax_dict["mainplot_ax"]
+    labels = main_ax.get_xticklabels() if swap_axes else main_ax.get_yticklabels()
+    assert [label.get_text() for label in labels] == ["a", "b", "c", "d"]
+    # the empty category must not change the color scale of the others
+    assert plot.ax_dict["color_legend_ax"].get_xlim() == (
+        expected.ax_dict["color_legend_ax"].get_xlim()
+    )
+
+
 def test_dotplot_add_totals(plot_cmp):
     pbmc = pbmc68k_reduced()
     markers = {"T-cell": "CD3D", "B-cell": "CD79A", "myeloid": "CST3"}
