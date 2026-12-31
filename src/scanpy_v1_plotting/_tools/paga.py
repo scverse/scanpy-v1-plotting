@@ -1501,7 +1501,7 @@ class _PagaPath:
 
     @property
     def x(self) -> np.ndarray:
-        return np.asarray(self.xs).squeeze()
+        return np.vstack([np.ravel(x) for x in self.xs])
 
     def draw(self) -> None:
         if not self.as_heatmap:
@@ -1611,7 +1611,7 @@ class _PagaPath:
         # groups is without moving average, yet
         df["groups"] = self._moving_average(self.groups)
         if "dpt_pseudotime" in self.anno_dict:
-            df["distance"] = self.anno_dict["dpt_pseudotime"].T
+            df["distance"] = self.anno_dict["dpt_pseudotime"]
         return df
 
 
