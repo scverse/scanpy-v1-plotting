@@ -170,6 +170,28 @@ def test_paga_path(plot_cmp, pbmc) -> None:
     plot_cmp("paga_path")
 
 
+@pytest.mark.parametrize("n_avg", [1, 2])
+def test_paga_path_single_key(n_avg: int) -> None:
+    adata = sc.AnnData(np.array([[3.0], [1.0], [2.0]]))
+    adata.var_names = ["gene"]
+    adata.obs["group"] = pd.Categorical(["a"] * 3)
+    adata.obs["dpt_pseudotime"] = [1.0, 0.0, 0.5]
+
+    ax, data = pl.paga_path(
+        adata,
+        nodes=["a"],
+        keys=["gene"],
+        groups_key="group",
+        n_avg=n_avg,
+        return_data=True,
+        show=False,
+    )
+    expected = [1, 2, 3] if n_avg == 1 else [1.5, 2.5]
+    np.testing.assert_array_equal(ax.images[0].get_array(), [expected])
+    np.testing.assert_array_equal(data["gene"], expected)
+    np.testing.assert_array_equal(data["distance"], (np.array(expected) - 1) / 2)
+
+
 def test_paga_compare(plot_cmp):
     # Tests that https://github.com/scverse/scanpy/issues/1887 is fixed
     pbmc = pbmc3k_processed()
