@@ -1071,8 +1071,8 @@ class _PagaGraph:
             from matplotlib.colors import rgb2hex
 
             self.colors = [rgb2hex(c) for c in self.colors]
-        for count, _n in enumerate(self.nx_g_solid.nodes()):
-            node = self.nx_g_solid.node[count]
+        for count, n in enumerate(self.nx_g_solid.nodes()):
+            node = self.nx_g_solid.nodes[n]
             node["label"] = str(self.node_labels[count])
             node["color"] = str(self.colors[count])
             node["viz"] = dict(

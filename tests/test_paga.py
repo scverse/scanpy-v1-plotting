@@ -243,3 +243,16 @@ def test_umap_init_paga(layout):
     sc.tl.paga(pbmc)
     pl.paga(pbmc, layout=layout, show=False)
     sc.tl.umap(pbmc, init_pos="paga")
+
+
+@SKIP_IF_OLD_IGRAPH
+def test_paga_export_to_gexf(pbmc, tmp_path) -> None:
+    from scanpy._settings import settings
+
+    old_writedir = settings.writedir
+    try:
+        settings.writedir = tmp_path
+        pl.paga(pbmc, color="bulk_labels", export_to_gexf=True, show=False)
+    finally:
+        settings.writedir = old_writedir
+    assert (tmp_path / "paga_graph.gexf").is_file()
